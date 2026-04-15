@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiek zinai apie Gabriele Vilkickyte?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background: linear-gradient(135deg, #1B2A4A 0%, #7BBF8E 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: #FDFAF4;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(27, 42, 74, 0.4);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #1B2A4A 0%, #7BBF8E 100%);
+            color: #FDFAF4;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .quiz-header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #F2EDE3;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #F5D87A 0%, #D4533E 100%);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 40px;
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #1B2A4A;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1B2A4A;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #F2EDE3;
+            border: 2px solid #F2EDE3;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #FDFAF4;
+            border-color: #7BBF8E;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #7BBF8E;
+            color: #FDFAF4;
+            border-color: #7BBF8E;
+        }
+
+        .option.correct {
+            background: #7BBF8E;
+            color: #FDFAF4;
+            border-color: #7BBF8E;
+        }
+
+        .option.wrong {
+            background: #D4533E;
+            color: #FDFAF4;
+            border-color: #D4533E;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #FDFAF4;
+            color: #1B2A4A;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter,
+        .option.correct .option-letter,
+        .option.wrong .option-letter {
+            background: rgba(253, 250, 244, 0.3);
+            color: #FDFAF4;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback.correct {
+            background: rgba(123, 191, 142, 0.15);
+            color: #1B2A4A;
+            border-left: 4px solid #7BBF8E;
+        }
+
+        .feedback.wrong {
+            background: rgba(212, 83, 62, 0.15);
+            color: #1B2A4A;
+            border-left: 4px solid #D4533E;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #1B2A4A 0%, #7BBF8E 100%);
+            color: #FDFAF4;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: none;
+            font-family: Georgia, serif;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(27, 42, 74, 0.3);
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1B2A4A 0%, #7BBF8E 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FDFAF4;
+        }
+
+        .score-number {
+            font-size: 60px;
+            font-weight: bold;
+        }
+
+        .score-text {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .result-message {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1B2A4A;
+            margin-bottom: 15px;
+        }
+
+        .result-details {
+            font-size: 16px;
+            color: #1B2A4A;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #1B2A4A 0%, #7BBF8E 100%);
+            color: #FDFAF4;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: Georgia, serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(27, 42, 74, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .quiz-header h1 {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .option {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>Kiek zinai apie Gabriele Vilkickyte?</h1>
+            <p>Trumpa viktorina apie dainininkės gyvenimą, dainas ir įdomius faktus</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="quiz-body">
+            <div id="questionsContainer"></div>
+
+            <div class="results" id="results">
+                <div class="score-circle">
+                    <div class="score-number" id="scoreNumber">0</div>
+                    <div class="score-text">is 7</div>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+                <div class="result-details" id="resultDetails"></div>
+                <button class="restart-btn" onclick="restartQuiz()">Pradeti is naujo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Kiek metu yra Gabrielei Vilkickytei?",
+                options: ["24", "29", "34", "21"],
+                correct: 1,
+                correctFeedback: "Teisingai! Gabrielei Vilkickytei siuo metu yra 29 metai.",
+                wrongFeedback: "Ne visai. Gabrielei Vilkickytei yra 29 metai - ji gime 1996 m."
+            },
+            {
+                question: "Kuris renginys atnese Gabrielei Vilkickytei dideli pripazinima?",
+                options: ["Eurovizija", "M.A.M.A.", "Lietuvos balsas", "X Faktorius"],
+                correct: 1,
+                correctFeedback: "Teisingai! Gabriele laimejo M.A.M.A (Muzikos asociacijos metu apdovanojimuose) \"Metu proverzio\" nominacija.",
+                wrongFeedback: "Ne visai. Gabriele laimejo M.A.M.A (Muzikos asociacijos metu apdovanojimuose) \"Metu proverzio\" nominacija."
+            },
+            {
+                question: "Kaip ji pradejo savo muzikine veikla?",
+                options: ["TikTok", "Roko grupeje", "Vaiku chore \"Liepaites\"", "Per radija"],
+                correct: 2,
+                correctFeedback: "Teisingai! Gabriele pradejo savo muzikini kelia vaiku chore \"Liepaites\" - ten ir prasidejo jos meile dainai.",
+                wrongFeedback: "Ne visai. Gabriele pradejo dainuoti vaiku chore \"Liepaites\", kuris padejo pamata jos dainavimo karjerai."
+            },
+            {
+                question: "Apie ka ji atvirai kalbejo interviu?",
+                options: ["Apie sporta", "Apie odos liga paauglysteje", "Apie keliones", "Apie studijas"],
+                correct: 1,
+                correctFeedback: "Teisingai! Gabriele atvirai ir drasiai pasidalino savo patirtimi su odos liga paauglysteje, ikvepdama daugeli zmoniu.",
+                wrongFeedback: "Ne visai. Gabriele drasiai kalbejo apie savo kova su odos liga paauglysteje - tai buvo labai atviras ir ikvepiantis pokalbis."
+            },
+            {
+                question: "Kiek perziuru turi klipas \"Patalai\" (mazdaug)?",
+                options: ["200 tukst.", "800 tukst.", "1,5 mln.", "5 mln."],
+                correct: 2,
+                correctFeedback: "Tiksliai! Dainos \"Patalai\" klipas sulauke apie 1,5 milijono perziuru - tai viena populiariausiu Gabrieles dainu.",
+                wrongFeedback: "Ne visai. Klipas \"Patalai\" turi apie 1,5 milijono perziuru - vienas populiariausiu Gabrieles kuriniu!"
+            },
+            {
+                question: "Kiek albumu (ir mini albumu) yra islejdusi Gabriele Vilkickyte?",
+                options: ["1", "2", "3", "4"],
+                correct: 2,
+                correctFeedback: "Teisingai! Gabriele isleido 3 darbus: 2018 m. mini albuma \"Kilometrai\", 2021 m. pirma albuma \"Vilko svelumas\" ir 2024 m. antra albuma \"Mazas rupintojėlis\".",
+                wrongFeedback: "Ne visai. Gabriele isleido 3 darbus: mini albuma \"Kilometrai\" (2018), albuma \"Vilko svelumas\" (2021) ir albuma \"Mazas rupintojėlis\" (2024)."
+            },
+            {
+                question: "Kur vyks didelis Gabrieles Vilkickytes koncertas po atviru dangumi 2026 metais?",
+                options: ["Vingio parke", "Vilniaus Kalnu parke", "Kauno \"Zalgirio\" arenoje", "Klaipedos vasaros estradoje"],
+                correct: 1,
+                correctFeedback: "Teisingai! Gabriele 2026 m. surengs dideli koncerta Vilniaus Kalnu parke - tai bus ypatingas ivykis po atviru dangumi!",
+                wrongFeedback: "Ne visai. 2026 m. Gabrieles koncertas vyks Vilniaus Kalnu parke - nuostabioje vietoje po atviru dangumi!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function initQuiz() {
+            const container = document.getElementById('questionsContainer');
+            
+            quizData.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                if (index === 0) questionDiv.classList.add('active');
+                
+                const letters = ['A', 'B', 'C', 'D'];
+                
+                questionDiv.innerHTML = `
+                    <div class="question-number">Klausimas ${index + 1} is ${quizData.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, i) => `
+                            <div class="option" onclick="selectAnswer(${index}, ${i})">
+                                <span class="option-letter">${letters[i]}</span>
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback-${index}"></div>
+                    <button class="next-btn" onclick="nextQuestion()">
+                        ${index === quizData.length - 1 ? 'Pamatyti rezultatus' : 'Kitas klausimas'}
+                    </button>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(questionIndex, answerIndex) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = answerIndex;
+            const question = document.querySelectorAll('.question')[questionIndex];
+            const options = question.querySelectorAll('.option');
+            const correctAnswer = quizData[questionIndex].correct;
+            const feedback = document.getElementById(`feedback-${questionIndex}`);
+            
+            const isCorrect = answerIndex === correctAnswer;
+            
+            options.forEach((option, i) => {
+                option.classList.add('disabled');
+                if (i === correctAnswer) {
+                    option.classList.add('correct');
+                } else if (i === answerIndex) {
+                    option.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedback.className = 'feedback correct show';
+                feedback.textContent = quizData[questionIndex].correctFeedback;
+            } else {
+                feedback.className = 'feedback wrong show';
+                feedback.textContent = quizData[questionIndex].wrongFeedback;
+            }
+
+            question.querySelector('.next-btn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            const questions = document.querySelectorAll('.question');
+            questions[currentQuestion].classList.remove('active');
+            
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                questions[currentQuestion].classList.add('active');
+                selectedAnswer = null;
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('questionsContainer').style.display = 'none';
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            
+            document.getElementById('scoreNumber').textContent = score;
+            
+            let message, details;
+            const percentage = (score / quizData.length) * 100;
+            
+            if (percentage === 100) {
+                message = "Puiku! Tu tikras gerbejas! 🌟";
+                details = "Zinai viska apie Gabriele Vilkickyte!";
+            } else if (percentage >= 80) {
+                message = "Labai gerai! 🎵";
+                details = "Tu tikrai klausaisi jos dainu ir seki karjera!";
+            } else if (percentage >= 60) {
+                message = "Neblogai! 👍";
+                details = "Zinai pagrindus, bet dar yra ka suzinoti.";
+            } else {
+                message = "Reikia daugiau klausytis! 🎧";
+                details = "Laikas geriau susipazinti su Gabriele Vilkickyte!";
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultDetails').textContent = details;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('questionsContainer').style.display = 'block';
+            document.getElementById('questionsContainer').innerHTML = '';
+            
+            initQuiz();
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
